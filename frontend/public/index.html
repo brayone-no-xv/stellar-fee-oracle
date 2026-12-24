@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stellar Fee Oracle — x402 Pay-Per-Call ML</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo-mark" aria-hidden="true">S</div>
+          <div>
+            <h1>Stellar Fee Oracle</h1>
+            <p class="subtitle">HTTP 402 Micropayments ($0.01 USDC on Stellar) &times; Machine Learning</p>
+          </div>
+        </div>
+        <div class="status-strip">
+          <span class="pill" id="pill-seller">x402 Seller: checking...</span>
+          <span class="pill" id="pill-ai">FastAPI ML: checking...</span>
+          <span class="pill" id="pill-payer">Payer: checking...</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh">Refresh</button>
+        </div>
+      </header>
+
+      <main class="grid">
+        <!-- Left column: Ledger Telemetry Form & Actions -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>1. Prior Ledger Telemetry</h2>
+              <p class="muted">Input the previous Stellar ledger metrics to forecast the next P90 priority fee.</p>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-live-horizon">Load Live Mainnet Ledger</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-preset-normal">Normal</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-preset-surge">Surge</button>
+            </div>
+          </div>
+
+          <div id="horizon-banner" class="info-banner hidden"></div>
+
+          <form id="telemetry-form" novalidate>
+            <div class="field-grid">
+              <label class="field">
+                <span>Operation Count (1–100)</span>
+                <input type="number" id="operation_count" name="operation_count" min="1" max="100" step="1" value="5" required />
+                <small>Operations in the transaction you plan to submit</small>
+              </label>
+
+              <label class="field">
+                <span>Prior P90 Fee / Op (stroops)</span>
+                <input type="number" id="prior_avg_fee" name="prior_avg_fee" min="100" max="10000000" step="1" value="5056" required />
+                <small>Minimum 100 stroops (1 XLM = 10,000,000 stroops)</small>
+              </label>
+
+              <label class="field">
+                <span>Prior Total Operations</span>
+                <input type="number" id="prior_operation_count" name="prior_operation_count" min="0" max="100000" step="1" value="513" required />
+              </label>
+
+              <label class="field">
+                <span>Prior Successful Operations</span>
+                <input type="number" id="prior_successful_operation_count" name="prior_successful_operation_count" min="0" max="100000" step="1" value="500" required />
+              </label>
+
+              <label class="field">
+                <span>Prior Successful Transactions</span>
+                <input type="number" id="prior_successful_transaction_count" name="prior_successful_transaction_count" min="0" max="50000" step="1" value="120" required />
+              </label>
+
+              <label class="field">
+                <span>Prior Failed Transactions</span>
+                <input type="number" id="prior_failed_transaction_count" name="prior_failed_transaction_count" min="0" max="50000" step="1" value="3" required />
+              </label>
+            </div>
+
+            <fieldset class="buckets">
+              <legend>Fee Bid Distribution Buckets (operations, sum &le; prior total ops)</legend>
+              <div class="bucket-grid">
+                <label class="field">
+                  <span>&lt; 1k stroops</span>
+                  <input type="number" id="bid_100" min="0" max="100000" step="1" value="350" />
+                </label>
+                <label class="field">
+                  <span>1k–10k</span>
+                  <input type="number" id="bid_1k_10k" min="0" max="100000" step="1" value="100" />
+                </label>
+                <label class="field">
+                  <span>10k–20k</span>
+                  <input type="number" id="bid_10k_20k" min="0" max="100000" step="1" value="30" />
+                </label>
+                <label class="field">
+                  <span>20k–100k</span>
+                  <input type="number" id="bid_20k_100k" min="0" max="100000" step="1" value="25" />
+                </label>
+                <label class="field">
+                  <span>100k–1M</span>
+                  <input type="number" id="bid_100k_1m" min="0" max="100000" step="1" value="8" />
+                </label>
+                <label class="field">
+                  <span>&ge; 1M</span>
+                  <input type="number" id="bid_ge_1m" min="0" max="100000" step="1" value="0" />
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary" id="btn-pay-predict">
+                Pay $0.01 USDC &amp; Predict (x402)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-challenge">
+                Inspect 402 Challenge
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-preview">
+                Preview ML (Free)
+              </button>
+              <button type="button" class="btn btn-danger-ghost" id="btn-reject-test">
+                Test X402-11 Refusal
+              </button>
+            </div>
+          </form>
+
+          <div id="wallet-box" class="wallet-box">
+            <div class="wallet-head">
+              <strong>Stellar Testnet Wallet Context</strong>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-freighter">Check Freighter</button>
+            </div>
+            <div id="wallet-details" class="muted small-text">Checking local payer &amp; wallet availability...</div>
+          </div>
+        </section>
+
+        <!-- Right column: Prediction Result, x402 Protocol Inspector, Model Benchmarks -->
+        <div class="stack">
+          <section class="card" id="result-card">
+            <div class="card-head">
+              <div>
+                <h2>2. ML Fee Recommendation</h2>
+                <p class="muted" id="result-mode">Run a paid x402 request or direct ML preview to see output.</p>
+              </div>
+              <span class="badge badge-neutral" id="congestion-badge">idle</span>
+            </div>
+
+            <div id="error-box" class="alert alert-error hidden"></div>
+
+            <div class="metrics-row">
+              <div class="metric">
+                <span class="metric-label">Predicted P90 Fee / Op</span>
+                <strong class="metric-value" id="out-fee-op">—</strong>
+                <small class="muted">stroops</small>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Recommended Total Fee</span>
+                <strong class="metric-value" id="out-total-stroops">—</strong>
+                <small class="muted">stroops</small>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Total Fee (XLM)</span>
+                <strong class="metric-value" id="out-total-xlm">—</strong>
+                <small class="muted" id="out-model-meta">model: —</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>3. x402 Protocol Trace</h2>
+                <p class="muted">Live HTTP 402 &rarr; Stellar Soroban signature &rarr; facilitator settlement inspection.</p>
+              </div>
+              <a id="explorer-link" class="btn btn-outline btn-sm hidden" target="_blank" rel="noopener noreferrer">
+                View on Stellar Expert &nearr;
+              </a>
+            </div>
+
+            <ol class="stepper" id="stepper">
+              <li data-step="challenge"><span class="dot">1</span><div><strong>402 Challenge</strong><small id="step-challenge-text">Waiting</small></div></li>
+              <li data-step="signed"><span class="dot">2</span><div><strong>Stellar Sign</strong><small id="step-signed-text">Waiting</small></div></li>
+              <li data-step="response"><span class="dot">3</span><div><strong>Settle &amp; Predict</strong><small id="step-response-text">Waiting</small></div></li>
+            </ol>
+
+            <pre class="code-box" id="protocol-json">// Protocol details and API responses appear here.</pre>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>4. Trained Model &amp; Validation Benchmarks</h2>
+                <p class="muted" id="model-summary">Loading model_metadata.json...</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="bench-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Log MAE</th>
+                    <th>MedAE</th>
+                    <th>MAE (stroops)</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-body">
+                  <tr><td colspan="4" class="muted">Loading benchmarks...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+

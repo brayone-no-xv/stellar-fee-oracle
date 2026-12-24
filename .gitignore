@@ -1,7 +1,35 @@
+# Node.js
 node_modules/
+
+# Secrets & environment files (required by test/safety.test.mjs)
 .env
 .env.*
 *.key
 *.pem
+
+# Wasit & local logs
 wasit-report*.json
+seller-*.log
+testnet-run.txt
+mainnet-run.txt
+
+# Python, virtual environments & test caches
+# Note: keep virtualenvs and raw datasets outside this repo so test/safety.test.mjs stays fast and clean.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+myenv/
+
+# Jupyter & raw datasets (raw Stellar datasets may contain 64-hex hashes)
+.ipynb_checkpoints/
+*.csv
+*.parquet
+
+# OS metadata
 .DS_Store
+Thumbs.db

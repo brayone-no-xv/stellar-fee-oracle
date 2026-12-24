@@ -14,7 +14,7 @@
       "network": "stellar:testnet",
       "operatedByMe": true,
       "pinned": {
-        "payTo": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+        "payTo": "GCQDTIDDKIUCUFBFN46RSJI6HYAOBAGKKGIZZH5AVZH3Z6FGHN5EPT43",
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
       }
     },
@@ -25,7 +25,7 @@
       "rpcUrl": "https://mainnet.sorobanrpc.com",
       "maxRunUsd": 1,
       "pinned": {
-        "payTo": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+        "payTo": "GAJ3NJJ4ZYVDXGSFLVBXL2ILJVQ7LDZRZCCKIWI7M2JIBZ4NGWA2AA73",
         "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
       }
     }
@@ -37,13 +37,26 @@
       "path": "/paid",
       "method": "POST",
       "body": {
-        "topic": "stellar"
+        "operation_count": 5,
+        "prior_avg_fee": 5056,
+        "prior_operation_count": 513,
+        "prior_successful_operation_count": 500,
+        "prior_successful_transaction_count": 120,
+        "prior_failed_transaction_count": 3,
+        "fee_bid_buckets": {
+          "bid_100": 350,
+          "bid_1k_10k": 100,
+          "bid_10k_20k": 30,
+          "bid_20k_100k": 25,
+          "bid_100k_1m": 8,
+          "bid_ge_1m": 0
+        }
       },
       "reject": {
         "body": {
-          "note": "no topic here"
+          "note": "missing fee prediction telemetry"
         },
-        "note": "a body without topic must be refused"
+        "note": "a body without required Stellar fee telemetry must be refused without settlement"
       }
     }
   ]

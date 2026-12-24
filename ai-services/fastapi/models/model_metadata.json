@@ -1,0 +1,107 @@
+{
+  "version": "stellar-fee-v1",
+  "trained_at_utc": "2026-12-24T05:32:53+00:00",
+  "dataset_source": "Stellar Horizon (mainnet), ledger-level aggregates",
+  "ledger_count": 250,
+  "usable_training_rows": 249,
+  "ledger_sequence_range": [
+    66141612,
+    66141860
+  ],
+  "validation_ledger_range": [
+    66141811,
+    66141860
+  ],
+  "target_source_column": "p90_fee_per_op",
+  "target_column": "target_avg_fee",
+  "use_log_target": true,
+  "feature_columns": [
+    "prior_operation_count",
+    "bid_100",
+    "bid_1k_10k",
+    "bid_10k_20k",
+    "bid_20k_100k",
+    "bid_100k_1m",
+    "bid_ge_1m",
+    "prior_successful_operation_count",
+    "prior_failed_operation_count",
+    "prior_successful_transaction_count",
+    "prior_failed_transaction_count",
+    "prior_avg_fee"
+  ],
+  "selected_model": "extra_trees",
+  "ensemble_weights": {
+    "random_forest": 0.2829255541397857,
+    "hist_gradient_boosting": 0.3213503429326014,
+    "extra_trees": 0.22932979536599998,
+    "xgboost": 1.3767086997790823e-17,
+    "gradient_boosting": 3.936137983875564e-17,
+    "lightgbm": 0.166394307561613
+  },
+  "validation_metrics": {
+    "naive_persistence": {
+      "log_mae": 1.5206801731025805,
+      "medae": 763.5000000000027,
+      "mae": 5197.95,
+      "rmse": 9846.807368634769,
+      "wmae": 5318.405144915221,
+      "r2": -1.3158673622742878
+    },
+    "random_forest": {
+      "log_mae": 1.4155202702656928,
+      "medae": 2163.1371262689945,
+      "mae": 4294.580957826114,
+      "rmse": 7660.865566245248,
+      "wmae": 3220.0355304884874,
+      "r2": -0.4017755509885894
+    },
+    "hist_gradient_boosting": {
+      "log_mae": 1.4714471066061887,
+      "medae": 2629.888407831456,
+      "mae": 4420.358315872133,
+      "rmse": 7408.175491799066,
+      "wmae": 3485.102773343129,
+      "r2": -0.3108268296112391
+    },
+    "extra_trees": {
+      "log_mae": 1.27561261510852,
+      "medae": 1852.1365391819725,
+      "mae": 3805.4546489586537,
+      "rmse": 7292.847951394914,
+      "wmae": 2559.150075730281,
+      "r2": -0.2703316435891161
+    },
+    "xgboost": {
+      "log_mae": 1.5253543580145157,
+      "medae": 2503.0323181152344,
+      "mae": 4537.4133360290525,
+      "rmse": 7604.827201829382,
+      "wmae": 3498.5093722921233,
+      "r2": -0.38134289763829954
+    },
+    "gradient_boosting": {
+      "log_mae": 1.4452682354604536,
+      "medae": 2457.653708109685,
+      "mae": 4452.414058293859,
+      "rmse": 7649.564850574193,
+      "wmae": 3459.467151867178,
+      "r2": -0.39764301973821703
+    },
+    "lightgbm": {
+      "log_mae": 1.4512881279266614,
+      "medae": 2537.7033361948597,
+      "mae": 4467.211001238222,
+      "rmse": 7835.924450901752,
+      "wmae": 3403.4827439890228,
+      "r2": -0.46657162663535967
+    },
+    "convex_ensemble": {
+      "log_mae": 1.3917668759928175,
+      "medae": 2270.439964107857,
+      "mae": 4070.151227397949,
+      "rmse": 7324.8824584596005,
+      "wmae": 2942.688635903918,
+      "r2": -0.2815162522194965
+    }
+  }
+}
