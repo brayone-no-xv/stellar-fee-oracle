@@ -541,7 +541,6 @@ Configure these GitHub repository settings to enable automated Wasit jobs:
 
 > [!WARNING]
 > Never commit secret keys or use a mainnet-funded Stellar account for testnet runs. A Stellar secret key controls the same public address on both testnet and mainnet.
-
 ---
 
 ## License
